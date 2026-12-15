@@ -300,22 +300,17 @@ Check out CoreOS's [layering examples](https://github.com/coreos/layering-exampl
 - Podman
 - git
 
-secureblue already includes `bluebuild`, but running locally requires customizing policy.json for your user to allow pulling a few unsigned images.
+Running locally also requires customizing policy.json for your user to allow pulling an unsigned image.
 
 #### Policy.json configuration
 
-On secureblue, only pre-configured signed images are allowed to be pulled. The following repos need to be configured:
+On secureblue, only pre-configured signed images are allowed to be pulled. The following repo needs to be configured: `docker.io/mikefarah/yq` (unsigned)
 
-- docker.io/mikefarah/yq `Unsigned`
-- ghcr.io/blue-build/cli `Unsigned`
-- ghcr.io/blue-build/modules `Unsigned`
-- quay.io/fedora-ostree-desktops `Unsigned`
+Copy `/usr/share/containers/policy.json` to `~/.config/containers/policy.json` and then add rules using Podman CLI:
 
-Copy `/etc/containers/policy.json` to `~/.config/containers/policy.json` and then add rules using Podman CLI:
-
-- `podman image trust set --type accept docker.io/mikefarah/yq`
-- `podman image trust set --type accept ghcr.io/blue-build`
-- `podman image trust set --type accept quay.io/fedora-ostree-desktops`
+```
+podman image trust set --signature-policy ~/.config/containers/policy.json --type accept docker.io/mikefarah/yq
+```
 
 ### Making changes
 
