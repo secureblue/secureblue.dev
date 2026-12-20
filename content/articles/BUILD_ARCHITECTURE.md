@@ -195,7 +195,7 @@ Branch protection via [rulesets](https://docs.github.com/en/repositories/configu
 
 1. Run on a GitHub-hosted runner
 1. Run with StepSecurity Harden-Runner provisioned
-1. Pull base image from [Fedora Quay](https://quay.io/organization/fedora-ostree-desktops)
+1. Pull base image from [Fedora Quay](https://quay.io/organization/fedora-remix-atomic-desktops-preview)
   - Validate the image's cosign signature
 1. Install packages from [Fedora's repos](https://packages.fedoraproject.org/)
   - Validate each package's GPG signature
