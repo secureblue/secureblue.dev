@@ -231,8 +231,9 @@ If you need to update your system manually, for example after a severe CVE is pa
 {% include alert.html type='caution' content='Disabling automatic updates is a security degradation. You will no longer automatically receive security updates.' %}
 
 - `systemctl disable rpm-ostreed-automatic.timer` disables automatic system updates. To update manually, run `ujust update-system`.
-- If you are on a UKI image ([experimental](https://github.com/secureblue/secureblue/blob/live/uki/README.md)) `systemctl disable bootc-upgrade.timer`, To update manually, run `ujust update-system`.
-- `systemctl disable flatpak-system-update.timer` and `systemctl disable --global flatpak-user-update.timer` disable automatic updates for system Flatpaks and user Flatpaks, respectively. To update manually, run `flatpak update`. Flatpak updates are handled by systemd timers, not Bazaar.
+- If you are on a UKI image ([experimental](https://github.com/secureblue/secureblue/blob/live/uki/README.md)) `systemctl disable bootc-upgrade.timer`. To update manually, run `ujust update-system`.
+- `systemctl disable upgrade-on-boot.service` disables automatic system updates during the boot process, when the system is more than a week out of date.
+- Flatpak updates are handled by Bazaar. You can disable this in Preferences.
 - `systemctl disable --global brew-upgrade.timer brew-update.timer` disables automatic Homebrew updates. To update manually, run `brew update && brew upgrade`.
 - `systemctl disable podman-auto-update.timer` and `systemctl disable --global podman-auto-update.timer` disable automatic Podman container updates for system and user containers, respectively. To update manually, use `podman update` on your containers.
 
@@ -646,7 +647,7 @@ ujust toggle-ghns
 ### [Why doesn't my Xwayland app work?](#xwayland)
 {: #xwayland}
 
-[Xwayland](https://wayland.freedesktop.org/docs/html/ch05.html#sect-X11-Application-Support-architecture) is disabled by default on GNOME, KDE Plasma, and Sway. Some apps haven't migrated to [Wayland](https://en.wikipedia.org/wiki/Wayland_(protocol)) yet, and will often say so when started from the terminal by complaining about not being able to find [X11](https://en.wikipedia.org/wiki/X.Org_Server). Since enabling Xwayland is a security degradation, you are encouraged to find alternatives for those apps. If you decide you still need Xwayland, run:
+[Xwayland](https://wayland.freedesktop.org/docs/html/ch05.html#sect-X11-Application-Support-architecture) is disabled by default. Some apps haven't migrated to [Wayland](https://en.wikipedia.org/wiki/Wayland_(protocol)) yet, and will often say so when started from the terminal by complaining about not being able to find [X11](https://en.wikipedia.org/wiki/X.Org_Server). Since enabling Xwayland is a security degradation, you are encouraged to find alternatives for those apps. If you decide you still need Xwayland, run:
 
 ```
 ujust set-xwayland on

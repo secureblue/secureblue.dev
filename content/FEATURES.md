@@ -41,6 +41,7 @@ This list is not exhaustive. Secureblue is continuously iterating and improving.
 - Use HTTPS for all rpm mirrors.
 - Set all default container policies to `reject`, `signedBy`, or `sigstoreSigned`.
 - Enable only the [Flathub-verified](https://flathub.org/apps/collection/verified/1) remote by default.
+- Set the "FUTURE" [system-wide cryptographic policy](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/8/html/security_hardening/using-the-system-wide-cryptographic-policies_security-hardening) (with an exception to allow 2048-bit RSA).
 
 ## [Reducing information leakage](#info-leak)
 {: #info-leak}
