@@ -469,7 +469,7 @@ To reset container policy to the system default, run:
 
 ```sh
 rm -f ~/.config/containers/policy.json
-run0 -i rm -f /etc/containers/policy.json
+run0 -i rm -f /usr/share/containers/policy.json
 ```
 
 ### [How do I enable userns for other apps?](#unconfined-userns)
