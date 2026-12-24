@@ -42,6 +42,7 @@ permalink: /faq
   - [How is gaming on secureblue?](#gaming)
   - [How do I install Steam?](#steam)
   - [How do I enable anti-cheat support?](#anticheat)
+  - [How do I use debuggers?](#debugger)
   - [How do I run virtual machines?](#libvirt)
   - [How do I install additional fonts?](#fonts)
   - [How do I enable printing?](#printing)
@@ -331,7 +332,7 @@ are the steps for GNOME.
 
 Broadly speaking, gaming support on secureblue is similar to gaming on mainstream desktop Linux distros such as Fedora: if a game can be run on desktop Linux, you should be able to run it on secureblue.
 
-However, some hardening is enabled by default that may need to be disabled for certain games to run. For example, many games require [Xwayland](#xwayland) to be enabled, some games require [anticheat support](#anticheat), and 32-bit programs require [enabling 32-bit support](/articles/kargs#32bit).
+However, some hardening is enabled by default that may need to be disabled for certain games to run. For example, many games require [Xwayland](#xwayland) to be enabled, some games require [anti-cheat support](#anticheat), and 32-bit programs require [enabling 32-bit support](/articles/kargs#32bit).
 
 Additionally, some kernel arguments have a negative performance impact. The most impactful for multithreaded games is [disabling SMT](#smt). A few other kernel arguments have a negative performance impact but those are much more minor.
 
@@ -370,11 +371,17 @@ external drives](#external-drives).
 
 Anti-cheat solutions typically require process tracing (ptrace) to work: the ability to monitor syscalls (and other signals) from other processes. Secureblue controls ptrace permissions with a combination of two Linux security modules: [Yama](https://www.kernel.org/doc/html/latest/admin-guide/LSM/Yama.html) and SELinux. By default, secureblue doesn't allow ptrace attachment at all.
 
-The command `ujust set-ptrace` (alias `ujust set-anticheat-support`) allows switching between three levels of ptrace access permissions:
+The command `ujust set-anticheat-support` lets you enable or disable ptrace support. Note that, even when enabled, only "restricted" ptrace is allowed, which allows parent processes to ptrace-attach to child processes. This is sufficient to allow many anti-cheat solutions to work.
 
-- Disabled: The default. No processes can use ptrace; this breaks anti-cheat software.
-- Enabled: This enables "restricted" ptrace, which allows parent processes to ptrace-attach to child processes, enabling some anti-cheat solutions to work.
-- Container-only: This enables restricted ptrace, but only inside [container images](#container-userns). You can use this mode, for example, if you're using a [Distrobox](#distrobox-assemble) to run a game that needs anti-cheat support.
+This command also toggles some enhancements to [address-space layout randomization](https://en.wikipedia.org/wiki/Address_space_layout_randomization) that secureblue applies by default, since these ASLR enhancements are known to cause problems with some anti-cheat software.
+
+### [How do I use debuggers?](#debugger)
+
+Most debuggers also depend on ptrace (see the above FAQ item for more info). If you want to toggle ptrace support on its own, the command `ujust set-ptrace` allows switching between three levels of ptrace access permissions:
+
+- Disabled: The default. No processes can use ptrace; this breaks most anti-cheat software and debuggers.
+- Enabled: This enables "restricted" ptrace, which allows parent processes to ptrace-attach to child processes.
+- Container-only: This enables restricted ptrace, but only inside [container images](#container-userns) (such as a Distrobox).
 
 ### [How do I run virtual machines?](#libvirt)
 {: #libvirt}
