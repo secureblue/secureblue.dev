@@ -46,9 +46,8 @@ permalink: /faq
   - [How do I run virtual machines?](#libvirt)
   - [How do I install additional fonts?](#fonts)
   - [How do I enable printing?](#printing)
-  - [Why am I unable to start containers?](#container-userns)
   - [How do I allow a specific container to be run?](#container-policy)
-  - [How do I enable userns for other apps?](#unconfined-userns)
+  - [How do I use networking in a container?](#container-network)
   - [How do I manage potentially dangerous files or attachments?](#safe-pdfs)
   - [Why are Bluetooth kernel modules disabled? How do I enable them?](#bluetooth)
   - [How do I disable webcam kernel modules?](#webcam)
@@ -207,7 +206,7 @@ Note that this does *not* affect the security of programs installed via Homebrew
 
 "linux-hardened" is the brand name for a specific set of kernel patches and builds on top of the mainline kernel, used by some distributions. secureblue doesn't use this kernel. Instead, we apply runtime configuration changes on top of our own Fedora-based kernel [build](https://github.com/secureblue/kernel). In the future, we plan to incorporate the [OpenPAX patches](https://github.com/edera-dev/linux-openpax).
 
-There are some important ways in which our kernel is preferable to linux-hardened. For example, linux-hardened completely disables [unprivileged user namespaces](/articles/userns). This means that to use Flatpaks or Chromium-based browsers, [suid-root](https://en.wikipedia.org/wiki/Setuid) binaries are required. This is a significant security degradation. secureblue on the other hand implements SELinux-confined unprivileged user namespaces, restricting them by default but allowing them for Flatpaks and Trivalent to enable their operation without suid-root.
+There are some important ways in which our kernel is preferable to linux-hardened. For example, linux-hardened completely disables [unprivileged user namespaces](/articles/userns). This means that to use Flatpaks or Chromium-based browsers, [suid-root](https://en.wikipedia.org/wiki/Setuid) binaries are required. This is a significant security degradation. Secureblue on the other hand restricts the capabilities granted to unprivileged user namespaces with a kernel patch, denying most of the associated kernel attack surface while still allowing Flatpaks and Trivalent to operate without suid-root.
 
 ### [Why are upgrades so large?](#upgrade-size)
 {: #upgrade-size}
@@ -300,11 +299,10 @@ Instructions you find online for installing RPM packages may need to be modified
 
 #### Containers
 
-User namespaces for containers are [disabled by default](#container-userns) in
-secureblue, but if you enable them, you can run software from a container using
-[Podman](https://podman.io/) or a wrapper around Podman such as
-[Distrobox](#distrobox-assemble) or Toolbox. You may need to adjust
-secureblue's [container policy](#container-policy) to allow a container to run.
+You can run software from a container using [Podman](https://podman.io/) or a
+wrapper around Podman such as [Distrobox](#distrobox-assemble) or Toolbox. You
+may need to adjust secureblue's [container policy](#container-policy) to allow a
+container to run.
 
 ### [How do I set up a VPN?](#vpn)
 {: #vpn}
@@ -376,12 +374,13 @@ The command `ujust set-anticheat-support` lets you enable or disable ptrace supp
 This command also toggles some enhancements to [address-space layout randomization](https://en.wikipedia.org/wiki/Address_space_layout_randomization) that secureblue applies by default, since these ASLR enhancements are known to cause problems with some anti-cheat software.
 
 ### [How do I use debuggers?](#debugger)
+{: #debugger}
 
 Most debuggers also depend on ptrace (see the above FAQ item for more info). If you want to toggle ptrace support on its own, the command `ujust set-ptrace` allows switching between three levels of ptrace access permissions:
 
 - Disabled: The default. No processes can use ptrace; this breaks most anti-cheat software and debuggers.
 - Enabled: This enables "restricted" ptrace, which allows parent processes to ptrace-attach to child processes.
-- Container-only: This enables restricted ptrace, but only inside [container images](#container-userns) (such as a Distrobox).
+- Container-only: This enables restricted ptrace, but only inside container images (such as a Distrobox).
 
 ### [How do I run virtual machines?](#libvirt)
 {: #libvirt}
@@ -423,17 +422,6 @@ restorecon -Rv $HOME/.local/share/fonts
 
 To enable printing using [CUPS](https://en.wikipedia.org/wiki/CUPS), run `ujust set-cups on`. Note that this enables printing support, but still leaves printer discovery disabled for security reasons. The CUPS printer discovery service increases attack surface significantly and has a recent history of [severe vulnerabilities](https://www.redhat.com/en/blog/red-hat-response-openprinting-cups-vulnerabilities).
 
-### [Why am I unable to start containers?](#container-userns)
-{: #container-userns}
-
-Software such as Podman and Distrobox need to be able to create user namespaces to work without root. The privilege to do so is denied by default in secureblue, but can be granted by running the following command:
-
-```
-ujust set-container-userns on
-```
-
-Trying to start a container without first enabling the ability toggled by the ujust above will result in an `OCI permission denied` error, but beware that enabling it results in a security degradation. Consult our [user namespaces article](/articles/userns) for more details.
-
 ### [How do I allow a specific container to be run?](#container-policy)
 {: #container-policy}
 
@@ -472,16 +460,25 @@ rm -f ~/.config/containers/policy.json
 run0 -i rm -f /etc/containers/policy.json
 ```
 
-### [How do I enable userns for other apps?](#unconfined-userns)
-{: #unconfined-userns}
+### [How do I use networking in a container?](#container-network)
+{: #container-network}
 
-The following command will toggle the ability of processes in the unconfined SELinux domain to create user namespaces:
+Secureblue restricts unprivileged user namespaces as a security measure; see our
+[user namespaces article](/articles/userns) for more details. These restrictions
+allow some container functionality but do not allow certain networking
+configurations. In particular, rootless containers cannot use the usermode
+networking stack (`--network=pasta`).
 
-```
-ujust set-unconfined-userns on
-```
+The default container configuration in secureblue is to deny network access
+entirely (`--network=none`); for containers that need network access,
+`--network=host` can be used, but note that this grants full access to the
+host's network devices, reducing container isolation. (This is used by Distrobox
+containers, for example.)
 
-This is necessary for any apps that require this feature, such as [Electron](https://en.wikipedia.org/wiki/Electron_(software_framework)) apps or most web browsers other than Trivalent. However, be aware that enabling this is a security degradation. See our [user namespaces article](/articles/userns) for more details.
+If you need to use container functionality that is denied by these user
+namespace restrictions, you can disable them by setting the sysctl value
+`kernel.secureblue.userns_restricted=0`. However, be aware that this is a
+security degradation.
 
 ### [How do I manage potentially dangerous files or attachments?](#safe-pdfs)
 {: #safe-pdfs}
@@ -492,7 +489,7 @@ The program [Dangerzone](https://dangerzone.rocks/) is designed to sanitize pote
 ujust enable-dangerzone
 ```
 
-Note that this comes with a security trade-off: it requires enabling [container-domain user namespaces](#container-userns) and [container-only restricted ptrace](#anticheat), allowing container processes to ptrace-attach to child processes. Dangerzone runs Podman under the hood, and requires [gVisor](https://gvisor.dev/) to run document processing workloads in an isolated sandbox, [which needs Linux's ptrace subsystem to intercept system calls](https://gvisor.dev/blog/2024/09/23/safe-ride-into-the-dangerzone/).
+Note that this comes with a small security trade-off: it requires enabling [container-only restricted ptrace](#debugger), allowing container processes to ptrace-attach to child processes. Dangerzone runs Podman under the hood, and requires [gVisor](https://gvisor.dev/) to run document processing workloads in an isolated sandbox, [which needs Linux's ptrace subsystem to intercept system calls](https://gvisor.dev/blog/2024/09/23/safe-ride-into-the-dangerzone/).
 
 ### [Why are Bluetooth kernel modules disabled? How do I enable them?](#bluetooth)
 {: #bluetooth}
