@@ -134,3 +134,6 @@ whether to add apply of the 3 sets of kargs detailed below:
 - `mem_encrypt=on`: Enable AMD Secure Memory Encryption (SME).
 - `oops=panic`: Treat [oopses](https://en.wikipedia.org/wiki/Linux_kernel_oops)
   as fatal, preventing attacks that depend on repeated oopses.
+- `page_table_check=on`: Enable [page table
+  check](https://docs.kernel.org/mm/page_table_check.html), which performs extra
+  verifications to ensure some types of memory corruption are prevented.
