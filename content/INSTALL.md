@@ -17,7 +17,7 @@ permalink: /install
   - [Ignition (Server)](#ignition)
   - [Rebase (IoT)](#rebase)
   - [Rebase (ARM64 - Beta)](#arm64)
-  - [Importing SecureBoot key](#key)
+  - [Importing Secure Boot key](#key)
 - [Post-install](#post-install)
 
 <hr>
@@ -29,7 +29,7 @@ permalink: /install
 
 Before installation, the following checks are recommended:
 
-- Ensure SecureBoot is enabled.
+- Ensure Secure Boot is enabled.
 - Ensure your BIOS is up-to-date by checking its manufacturer's website.
 - Set a BIOS password to prevent tampering.
 
@@ -130,7 +130,7 @@ You can use our [example.butane](https://github.com/secureblue/secureblue/blob/l
 
 Install Fedora IoT using one of the [official methods](https://fedoraproject.org/iot/download).
 
-Before rebasing to secureblue IoT, you need to temporarily disable SecureBoot. Otherwise, if you do not want or cannot disable SecureBoot, you need to follow [these steps](#key).
+Before rebasing to secureblue IoT, you need to temporarily disable Secure Boot. Otherwise, if you do not want or cannot disable Secure Boot, you need to follow [these steps](#key).
 
 Once you are ready, rebase to secureblue IoT by selecting an appropriate image from [this list](https://secureblue.dev/images#iot), and then running the following commands as root. Open a root shell:
 
@@ -207,10 +207,10 @@ rm /etc/containers/policy.json /etc/pki/containers/secureblue-2025.pub /etc/cont
 exit
 ```
 
-### [Importing SecureBoot key](#key)
+### [Importing Secure Boot key](#key)
 {: #key}
 
-You only need to follow these steps if you are rebasing from a non-secureblue image and do not want to or cannot disable SecureBoot. If you are a CoreOS user, you can skip these steps if using our example Butane file.
+You only need to follow these steps if you are rebasing from a non-secureblue image and do not want to or cannot disable Secure Boot. If you are a CoreOS user, you can skip these steps if using our example Butane file.
 
 Download the secureblue key:
 
