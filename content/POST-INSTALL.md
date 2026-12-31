@@ -72,7 +72,6 @@ A lot of technical issues are covered in the [FAQ](/faq). For new users, the fol
 - [An app I use won’t start due to a malloc issue. How do I fix it?](/faq#standard-malloc)
 - [Why don’t my appimages work?](/faq#appimage)
 - [How do I install my VPN?](/faq#vpn)
-- [Why am I unable to start containers?](/faq#container-userns)
 
 ## [Flatpak Permissions Tuning](#flatpak-permissions-tuning)
 {: #flatpak-permissions-tuning}

@@ -30,7 +30,7 @@ This list is not exhaustive. Secureblue is continuously iterating and improving.
 - Disable install & usage of GNOME user extensions by default.
 - Disable KDE GHNS by default. <sup>[why?](https://blog.davidedmundson.co.uk/blog/kde-store-content/)</sup>
 - Remove the unmaintained and suid-root fuse2 by default.
-- Disable unprivileged user namespaces by default for the unconfined SELinux domain and the container SELinux domain, while retaining support for Flatpaks, Trivalent, and other applications that need unprivileged user namespaces. <sup>[why?](/articles/userns)</sup>
+- Restrict unprivileged user namespaces at the kernel level, denying access to a large amount of privileged networking and filesystem-related capabilities, while allowing the operations needed to support Trivalent, Flatpak apps, and containers. <sup>[why?](/articles/userns)</sup>
 - Prohibit ptrace attachment by default. <sup>[why?](https://www.kernel.org/doc/html/latest/admin-guide/LSM/Yama.html)</sup>
 - Locking down Flatpak permissions to close sandbox escapes. <sup>[why?](/articles/flatpak)</sup>
 
